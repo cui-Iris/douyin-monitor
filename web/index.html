@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音博主新视频监控</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🎬</span>
+                <span class="logo-text">抖音监控</span>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>仪表盘</span>
+                </div>
+                <div class="nav-item" data-page="bloggers">
+                    <span class="nav-icon">👤</span>
+                    <span>博主管理</span>
+                </div>
+                <div class="nav-item" data-page="videos">
+                    <span class="nav-icon">📹</span>
+                    <span>视频记录</span>
+                </div>
+                <div class="nav-item" data-page="push-config">
+                    <span class="nav-icon">🔔</span>
+                    <span>推送配置</span>
+                </div>
+                <div class="nav-item" data-page="push-logs">
+                    <span class="nav-icon">📋</span>
+                    <span>推送日志</span>
+                </div>
+                <div class="nav-item" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>系统设置</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 id="page-title">仪表盘</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="monitor-status" id="monitor-status">
+                        <span class="status-dot running"></span>
+                        <span id="status-text">运行中</span>
+                    </div>
+                    <button class="btn btn-primary" onclick="checkNow()">
+                        立即检查
+                    </button>
+                </div>
+            </header>
+
+            <!-- 页面内容 -->
+            <div class="page-content">
+                <!-- 仪表盘页面 -->
+                <div class="page active" id="page-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon blogger">👤</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="stat-bloggers">0</div>
+                                <div class="stat-label">监控博主数</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card">
+                                <div class="stat-icon video">🎬</div>
+                                <div class="stat-info">
+                                    <div class="stat-value" id="stat-videos">0</div>
+                                    <div class="stat-label">监控视频数</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon push">🔔</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="stat-pushes">0</div>
+                                <div class="stat-label">今日推送数</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon channel">📡</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="stat-channels">0</div>
+                                <div class="stat-label">启用渠道数</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <h3>监控状态</h3>
+                                <div class="section-actions">
+                                    <button class="btn btn-sm" onclick="toggleMonitor()">
+                                        <span id="monitor-btn-text">停止监控</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="monitor-info">
+                                <div class="info-row">
+                                    <span class="info-label">运行状态</span>
+                                    <span class="info-value" id="info-running">运行中</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">检查间隔</span>
+                                    <span class="info-value" id="info-interval">10 分钟</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">下次检查</span>
+                                    <span class="info-value" id="info-next-run">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-card">
+                            <div class="section-header">
+                                <h3>最近视频</h3>
+                                <a href="javascript:void(0)" onclick="switchPage('videos')" class="link">查看全部</a>
+                            </div>
+                            <div class="recent-videos" id="recent-videos">
+                                <div class="empty-state">暂无视频记录</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 博主管理页面 -->
+                <div class="page" id="page-bloggers">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <button class="btn btn-primary" onclick="showAddBloggerModal()">
+                                ➕ 添加博主
+                            </button>
+                        </div>
+                        <div class="toolbar-right">
+                            <input type="text" class="search-input" placeholder="搜索博主..." id="blogger-search">
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>博主</th>
+                                    <th>简介</th>
+                                    <th>重要博主</th>
+                                    <th>监控状态</th>
+                                    <th>最新视频</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blogger-table-body">
+                                <tr>
+                                    <td colspan="6" class="text-center">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 视频记录页面 -->
+                <div class="page" id="page-videos">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <select class="filter-select" id="video-blogger-filter" onchange="loadVideos()">
+                                <option value="">全部博主</option>
+                            </select>
+                        </div>
+                        <div class="toolbar-right">
+                            <span class="text-muted" id="video-total">共 0 条</span>
+                        </div>
+                    </div>
+
+                    <div class="video-grid" id="video-grid">
+                        <div class="empty-state">加载中...</div>
+                    </div>
+
+                    <div class="pagination" id="video-pagination">
+                    </div>
+                </div>
+
+                <!-- 推送配置页面 -->
+                <div class="page" id="page-push-config">
+                    <div class="config-card">
+                        <h3>推送渠道配置</h3>
+                        <p class="text-muted">配置你想要接收通知的推送渠道，可同时启用多个渠道</p>
+
+                        <div class="channel-list" id="channel-list">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 推送日志页面 -->
+                <div class="page" id="page-push-logs">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>时间</th>
+                                    <th>渠道</th>
+                                    <th>标题</th>
+                                    <th>状态</th>
+                                    <th>错误信息</th>
+                                </tr>
+                            </thead>
+                            <tbody id="push-log-body">
+                                <tr>
+                                    <td colspan="5" class="text-center">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="log-pagination"></div>
+                </div>
+
+                <!-- 系统设置页面 -->
+                <div class="page" id="page-settings">
+                    <div class="config-card">
+                        <h3>监控设置</h3>
+                        <div class="form-group">
+                            <label>检查间隔（分钟）</label>
+                            <input type="number" id="setting-interval" min="1" max="1440" value="10" class="form-input">
+                            <small class="text-muted">设置多久检查一次博主是否发布新视频</small>
+                        </div>
+                        <div class="form-group">
+                            <label>启动时自动开始监控</label>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-auto-start" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加博主弹窗 -->
+    <div class="modal" id="add-blogger-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加博主</h3>
+                <button class="modal-close" onclick="closeAddBloggerModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <div class="tab active" data-tab="url" onclick="switchAddTab('url')">通过分享链接</div>
+                    <div class="tab" data-tab="secuid" onclick="switchAddTab('secuid')">通过 sec_uid</div>
+                </div>
+
+                <div class="tab-content active" id="tab-url">
+                    <div class="form-group">
+                        <label>抖音分享链接</label>
+                        <input type="text" id="blogger-share-url" class="form-input"
+                               placeholder="粘贴博主主页的分享链接">
+                        <small class="text-muted">在抖音App中打开博主主页，点击分享，复制链接</small>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-secuid">
+                    <div class="form-group">
+                        <label>sec_uid</label>
+                        <input type="text" id="blogger-sec-uid" class="form-input"
+                               placeholder="输入博主的 sec_uid">
+                        <small class="text-muted">抖音用户的唯一标识符</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="blogger-important" checked>
+                        <span>设为重要博主（发新视频时推送通知）</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeAddBloggerModal()">取消</button>
+                <button class="btn btn-primary" onclick="addBlogger()">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 渠道配置弹窗 -->
+    <div class="modal" id="channel-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="channel-modal-title">配置渠道</h3>
+                <button class="modal-close" onclick="closeChannelModal()">✕</button>
+            </div>
+            <div class="modal-body" id="channel-modal-body">
+                <!-- 动态生成表单 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeChannelModal()">取消</button>
+                <button class="btn" onclick="testCurrentChannel()">测试推送</button>
+                <button class="btn btn-primary" onclick="saveChannelConfig()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
